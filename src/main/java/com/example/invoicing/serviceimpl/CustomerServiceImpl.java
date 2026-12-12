@@ -40,6 +40,8 @@ public class CustomerServiceImpl implements CustomerService {
         c.setName(data.getName());
         c.setPhone(data.getPhone());
         c.setAddress(data.getAddress());
+        c.setCompany(data.getCompany());
+        c.setCustomerGroup(data.getCustomerGroup());
         
         return custoemrRepo.save(c);
     }

@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,10 +32,12 @@ import com.example.invoicing.repository.ProductRepository;
 import com.example.invoicing.repository.PurchaseRepository;
 import com.example.invoicing.repository.SaleRepository;
 
+import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -79,6 +82,12 @@ class ProductApiSampleApplicationTests {
 
 	@Autowired
 	private SaleRepository saleRepository;
+
+	@Autowired
+	private EntityManager entityManager;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 
 	@Test
 	void contextLoads() {
@@ -190,6 +199,31 @@ class ProductApiSampleApplicationTests {
 						.value("Sales list test product"))
 				.andExpect(jsonPath("$.items[0].qty").value(0.25))
 				.andExpect(jsonPath("$.debt").value(0));
+	}
+
+	@Test
+	void saleTimestampPersistsAsPhnomPenhLocalTime() {
+		Customer customer = new Customer();
+		customer.setName("Sale timestamp test customer");
+		customer = customerRepository.save(customer);
+
+		LocalDateTime expected = LocalDateTime.of(2001, 12, 12, 18, 46, 3, 468_000_000);
+		Sale sale = new Sale();
+		sale.setCustomer(customer);
+		sale.setCreatedAt(expected);
+		sale.setPaidAmount(BigDecimal.ZERO);
+		sale.setDebt(BigDecimal.ZERO);
+		sale.setItems(new ArrayList<>());
+		saleRepository.saveAndFlush(sale);
+		entityManager.clear();
+
+		assertEquals(expected, saleRepository.findById(sale.getId()).orElseThrow().getCreatedAt());
+		String storedTimestamp = jdbcTemplate.queryForObject(
+				"SELECT CAST(created_at AS VARCHAR) FROM sales WHERE id = ?",
+				String.class,
+				sale.getId());
+		assertNotNull(storedTimestamp);
+		assertTrue(storedTimestamp.startsWith("2001-12-12 18:46:03"));
 	}
 
 	@Test

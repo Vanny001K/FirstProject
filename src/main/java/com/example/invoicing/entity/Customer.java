@@ -30,6 +30,12 @@ public class Customer {
 	private String name;
 	private String phone;
 	private String address;
+
+	@Column(length = 150)
+	private String company;
+
+	@Column(name = "customer_group", length = 100)
+	private String customerGroup;
 	
     @Column(name = "total_debt", precision = 14, scale = 2)
     private BigDecimal totalDebt = BigDecimal.ZERO;
