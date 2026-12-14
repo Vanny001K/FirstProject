@@ -17,6 +17,7 @@ public class PurchaseSummaryDTO {
     private String supplier;
     private ZonedDateTime createdAt;
     private BigDecimal totalPrice;
+    private boolean fromSaleDrafts;
     private List<ItemDTO> items;
 
 }

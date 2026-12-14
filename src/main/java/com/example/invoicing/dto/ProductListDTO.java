@@ -19,6 +19,7 @@ public class ProductListDTO {
     private String productColor;
     private String productType;
     private String remark;
+    private String alternativeNames;
     private Double price;
     private Double purchasePrice;
     private BigDecimal stock;

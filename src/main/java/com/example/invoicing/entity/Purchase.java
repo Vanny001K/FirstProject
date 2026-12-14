@@ -33,6 +33,8 @@ public class Purchase {
     @Column(name = "total_price", nullable = false)
     private BigDecimal totalPrice;
 
+    private boolean fromSaleDrafts;
+
     @OneToMany(
             mappedBy = "purchase",
             cascade = CascadeType.ALL,

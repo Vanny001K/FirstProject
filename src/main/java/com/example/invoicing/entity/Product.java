@@ -40,6 +40,8 @@ public class Product {
     private String productColor;
     private String productType;
     private String remark;
+    @Column(length = 500)
+    private String alternativeNames;
     private Double price;
     private Double purchasePrice;
     @Builder.Default

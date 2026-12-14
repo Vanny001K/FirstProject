@@ -16,7 +16,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("""
             SELECT new com.example.invoicing.dto.ProductListDTO(
-                p.id, p.name, p.productColor, p.productType, p.remark,
+                p.id, p.name, p.productColor, p.productType, p.remark, p.alternativeNames,
                 p.price, p.purchasePrice, p.stock
             )
             FROM Product p
@@ -26,7 +26,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("""
             SELECT new com.example.invoicing.dto.ProductListDTO(
-                p.id, p.name, p.productColor, p.productType, p.remark,
+                p.id, p.name, p.productColor, p.productType, p.remark, p.alternativeNames,
                 p.price, p.purchasePrice, p.stock
             )
             FROM Product p
@@ -36,12 +36,13 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("""
             SELECT new com.example.invoicing.dto.ProductListDTO(
-                p.id, p.name, p.productColor, p.productType, p.remark,
+                p.id, p.name, p.productColor, p.productType, p.remark, p.alternativeNames,
                 p.price, p.purchasePrice, p.stock
             )
             FROM Product p
             WHERE (:search IS NULL OR :search = ''
                 OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
+                OR LOWER(COALESCE(p.alternativeNames, '')) LIKE LOWER(CONCAT('%', :search, '%'))
                 OR LOWER(p.productType) LIKE LOWER(CONCAT('%', :search, '%')))
             """)
     Page<ProductListDTO> pageAllListProjection(@Param("search") String search, Pageable pageable);

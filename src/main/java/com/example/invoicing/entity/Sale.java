@@ -52,6 +52,7 @@ public class Sale {
     private BigDecimal debt;
     private LocalDateTime createdAt;
     private String remark;
+    private boolean convertedFromDraft;
 
     @PrePersist
     @PreUpdate

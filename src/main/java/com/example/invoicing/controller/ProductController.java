@@ -62,7 +62,7 @@ public class ProductController {
 			return "name";
 		}
 		return switch (sortBy) {
-			case "id", "name", "stock", "price", "purchasePrice", "productType", "productColor", "remark" -> sortBy;
+			case "id", "name", "stock", "price", "purchasePrice", "productType", "productColor", "remark", "alternativeNames" -> sortBy;
 			default -> "name";
 		};
 	}

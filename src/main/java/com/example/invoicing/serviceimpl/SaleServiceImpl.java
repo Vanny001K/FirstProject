@@ -397,6 +397,7 @@ public class SaleServiceImpl implements SaleService {
                 sale.customerName(),
                 sale.totalPrice(),
                 sale.createdAt(),
+                sale.convertedFromDraft(),
                 itemNamesBySaleId.getOrDefault(sale.id(), List.of())
         ));
     }
@@ -525,6 +526,7 @@ public class SaleServiceImpl implements SaleService {
         dto.setDebt(sale.getDebt());
         dto.setCreatedAt(sale.getCreatedAt());
         dto.setRemark(sale.getRemark());
+        dto.setConvertedFromDraft(sale.isConvertedFromDraft());
 
         List<SaleItemDTO> items = sale.getItems()
                 .stream()

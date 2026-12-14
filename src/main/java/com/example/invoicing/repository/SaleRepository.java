@@ -85,7 +85,8 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
                 c.id,
                 c.name,
                 s.totalPrice,
-                s.createdAt
+                s.createdAt,
+                s.convertedFromDraft
             )
             FROM Sale s
             JOIN s.customer c
@@ -106,7 +107,8 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
                 c.id,
                 c.name,
                 s.totalPrice,
-                s.createdAt
+                s.createdAt,
+                s.convertedFromDraft
             )
             FROM Sale s
             JOIN s.customer c
@@ -179,7 +181,8 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             c.id,
             c.name,
             s.totalPrice,
-            s.createdAt
+            s.createdAt,
+            s.convertedFromDraft
         )
         FROM Sale s
         JOIN s.customer c

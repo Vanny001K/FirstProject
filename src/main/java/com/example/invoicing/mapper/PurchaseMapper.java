@@ -26,6 +26,7 @@ public class PurchaseMapper {
                 purchase.getSupplier(),
                 purchase.getCreatedAt(),
                 purchase.getTotalPrice(),
+                purchase.isFromSaleDrafts(),
                 items
         );
     }

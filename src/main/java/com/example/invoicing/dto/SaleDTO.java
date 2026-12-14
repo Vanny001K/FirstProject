@@ -18,6 +18,7 @@ public class SaleDTO {
     private BigDecimal debt;
     private LocalDateTime createdAt;
     private String remark;
+    private boolean convertedFromDraft;
     private List<SaleItemDTO> items;
 
     @Data
