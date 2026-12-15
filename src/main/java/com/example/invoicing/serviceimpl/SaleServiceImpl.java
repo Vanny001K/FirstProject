@@ -256,7 +256,15 @@ public class SaleServiceImpl implements SaleService {
 
     @Override
     public Page<CustomerSaleHistoryDTO> findSaleHistoryByCustomerId(Long customerId, Pageable pageable) {
-        return addSaleItemNames(saleRepository.findHistoryByCustomerId(customerId, pageable));
+        Page<SaleListDTO> salesPage = saleRepository.findCustomerHistoryByCustomerId(customerId, pageable)
+                .map(sale -> new SaleListDTO(
+                        sale.getId(),
+                        sale.getCustomerId(),
+                        sale.getCustomerName(),
+                        sale.getTotalPrice(),
+                        sale.getCreatedAt(),
+                        Boolean.TRUE.equals(sale.getConvertedFromDraft())));
+        return addSaleItemNames(salesPage);
     }
 
     @Override

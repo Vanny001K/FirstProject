@@ -259,7 +259,6 @@ class ProductApiSampleApplicationTests {
 			sale.setItems(List.of(item));
 			saleRepository.save(sale);
 		}
-
 		MockHttpSession session = authenticatedSession();
 
 		mockMvc.perform(get("/api/customers/" + customer.getId() + "/payments/history")
@@ -280,6 +279,7 @@ class ProductApiSampleApplicationTests {
 				.andExpect(jsonPath("$.totalElements").value(2))
 				.andExpect(jsonPath("$.content[0].customerName")
 						.value("Customer history page test"))
+				.andExpect(jsonPath("$.content[0].convertedFromDraft").value(false))
 				.andExpect(jsonPath("$.content[0].itemNames[0]")
 						.value("Customer history item"));
 

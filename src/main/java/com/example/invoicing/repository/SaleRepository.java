@@ -97,27 +97,35 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
     Optional<Sale> findReminderDetailsById(@Param("saleId") Long saleId);
 
     @Query(value = """
-            SELECT new com.example.invoicing.dto.SaleListDTO(
-                s.id,
-                c.id,
-                c.name,
-                s.totalPrice,
-                s.createdAt,
-                s.convertedFromDraft
-            )
-            FROM Sale s
-            JOIN s.customer c
-            WHERE c.id = :customerId
-            ORDER BY s.createdAt DESC, s.id DESC
+            SELECT s.id AS id,
+                   c.id AS "customerId",
+                   c.name AS "customerName",
+                   s.total_price AS "totalPrice",
+                   s.created_at AS "createdAt",
+                   COALESCE(s.converted_from_draft, FALSE) AS "convertedFromDraft"
+            FROM sales s
+            JOIN customers c ON c.id = s.customer_id
+            WHERE s.customer_id = :customerId
+            ORDER BY s.created_at DESC, s.id DESC
             """,
             countQuery = """
-                    SELECT COUNT(s)
-                    FROM Sale s
-                    WHERE s.customer.id = :customerId
-                    """)
-    Page<SaleListDTO> findHistoryByCustomerId(
+                    SELECT COUNT(*)
+                    FROM sales s
+                    WHERE s.customer_id = :customerId
+                    """,
+            nativeQuery = true)
+    Page<CustomerSaleHistoryProjection> findCustomerHistoryByCustomerId(
             @Param("customerId") Long customerId,
             Pageable pageable);
+
+    interface CustomerSaleHistoryProjection {
+        Long getId();
+        Long getCustomerId();
+        String getCustomerName();
+        BigDecimal getTotalPrice();
+        LocalDateTime getCreatedAt();
+        Boolean getConvertedFromDraft();
+    }
 
     @Query(value = """
             SELECT new com.example.invoicing.dto.SaleListDTO(
@@ -126,7 +134,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
                 c.name,
                 s.totalPrice,
                 s.createdAt,
-                s.convertedFromDraft
+                COALESCE(s.convertedFromDraft, false)
             )
             FROM Sale s
             JOIN s.customer c
@@ -200,7 +208,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             c.name,
             s.totalPrice,
             s.createdAt,
-            s.convertedFromDraft
+            COALESCE(s.convertedFromDraft, false)
         )
         FROM Sale s
         JOIN s.customer c
