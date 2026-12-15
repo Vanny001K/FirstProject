@@ -296,6 +296,14 @@ class ProductApiSampleApplicationTests {
 				.andExpect(jsonPath("$.length()").value(2))
 				.andExpect(jsonPath("$[0].amount").isNotEmpty());
 
+		mockMvc.perform(get("/api/customers/" + customer.getId() + "/debt-reminder")
+				.session(session))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.customerName").value("Customer history page test"))
+				.andExpect(jsonPath("$.lastPaymentAmount").isNotEmpty())
+				.andExpect(jsonPath("$.latestUnpaidSale.items[0].productName")
+						.value("Customer history item"));
+
 		LocalDate currentDate = LocalDate.now(ZoneId.of("Asia/Phnom_Penh"));
 		mockMvc.perform(get("/api/payments/reports/paged")
 				.param("year", String.valueOf(currentDate.getYear()))

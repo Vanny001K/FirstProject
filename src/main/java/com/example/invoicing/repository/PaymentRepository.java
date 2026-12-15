@@ -3,6 +3,7 @@ package com.example.invoicing.repository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +19,8 @@ import com.example.invoicing.entity.Payment;
 public interface PaymentRepository extends JpaRepository<Payment, Long>{
     @EntityGraph(attributePaths = {"customer"})
     List<Payment> findByCustomerId(Long customerId);
+
+    Optional<Payment> findFirstByCustomerIdOrderByPaymentDateDescIdDesc(Long customerId);
 
     @EntityGraph(attributePaths = {"customer"})
     Page<Payment> findByCustomerId(Long customerId, Pageable pageable);

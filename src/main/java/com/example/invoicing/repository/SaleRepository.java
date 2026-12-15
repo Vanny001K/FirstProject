@@ -4,6 +4,7 @@ package com.example.invoicing.repository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -78,6 +79,22 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             ORDER BY s.createdAt DESC
             """)
     List<Sale> findByCustomerIdWithDetails(@Param("customerId") Long customerId);
+
+    @Query("""
+            SELECT s.id
+            FROM Sale s
+            WHERE s.customer.id = :customerId
+              AND COALESCE(s.debt, COALESCE(s.totalPrice, :zero) - COALESCE(s.paidAmount, :zero)) > 0
+            ORDER BY s.createdAt DESC, s.id DESC
+            """)
+    List<Long> findMostRecentUnpaidSaleIdsByCustomerId(
+            @Param("customerId") Long customerId,
+            @Param("zero") BigDecimal zero,
+            Pageable pageable);
+
+    @EntityGraph(attributePaths = { "items", "items.product" })
+    @Query("SELECT s FROM Sale s WHERE s.id = :saleId")
+    Optional<Sale> findReminderDetailsById(@Param("saleId") Long saleId);
 
     @Query(value = """
             SELECT new com.example.invoicing.dto.SaleListDTO(

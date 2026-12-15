@@ -2,11 +2,13 @@ package com.example.invoicing.controller;
 
 import com.example.invoicing.dto.PaymentDTO;
 import com.example.invoicing.dto.CustomerSaleHistoryDTO;
+import com.example.invoicing.dto.CustomerDebtReminderDTO;
 import com.example.invoicing.dto.SaleDTO;
 import com.example.invoicing.entity.Customer;
 import com.example.invoicing.entity.Payment;
 import com.example.invoicing.entity.Sale;
 import com.example.invoicing.service.CustomerService;
+import com.example.invoicing.service.CustomerDebtReminderService;
 import com.example.invoicing.service.PaymentService;
 import com.example.invoicing.service.SaleService;
 
@@ -32,6 +34,9 @@ public class CustomerController {
 
     @Autowired
     private SaleService saleService;
+
+    @Autowired
+    private CustomerDebtReminderService customerDebtReminderService;
 
     // -------------------- Customer CRUD --------------------
 
@@ -81,6 +86,11 @@ public class CustomerController {
     @GetMapping("/{id}/sales")
     public ResponseEntity<List<SaleDTO>> findSalesByCustomer(@PathVariable Long id) {
         return ResponseEntity.ok(saleService.findSaleByCustomerId(id));
+    }
+
+    @GetMapping("/{id}/debt-reminder")
+    public ResponseEntity<CustomerDebtReminderDTO> findDebtReminder(@PathVariable Long id) {
+        return ResponseEntity.ok(customerDebtReminderService.getForCustomer(id));
     }
 
     @GetMapping("/{id}/sales/history")
