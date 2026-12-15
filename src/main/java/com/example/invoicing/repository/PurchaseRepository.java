@@ -1,5 +1,6 @@
 package com.example.invoicing.repository;
 
+import java.math.BigDecimal;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -31,5 +32,29 @@ public interface PurchaseRepository extends JpaRepository<Purchase, Long> {
             @Param("start") ZonedDateTime start,
             @Param("end") ZonedDateTime end
     );
+
+    @Query("""
+        SELECT p.id AS id,
+               p.supplier AS supplier,
+               p.remark AS remark,
+               p.totalPrice AS totalPrice,
+               p.createdAt AS createdAt
+        FROM Purchase p
+        WHERE p.createdAt >= :start
+          AND p.createdAt < :end
+        ORDER BY p.createdAt DESC, p.id DESC
+    """)
+    List<PurchaseSpendingProjection> findSpendingByDateRange(
+            @Param("start") ZonedDateTime start,
+            @Param("end") ZonedDateTime end
+    );
+
+    interface PurchaseSpendingProjection {
+        Long getId();
+        String getSupplier();
+        String getRemark();
+        BigDecimal getTotalPrice();
+        ZonedDateTime getCreatedAt();
+    }
 
 }

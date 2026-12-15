@@ -78,8 +78,8 @@ public class PurchaseServiceImpl implements PurchaseService {
                 throw new IllegalArgumentException("Each line item must have a positive quantity");
             }
             validateQuantityScale(quantity);
-            if (item.getPrice() == null) {
-                throw new IllegalArgumentException("Each line item must have a price");
+            if (item.getPrice() == null || item.getPrice().signum() < 0) {
+                throw new IllegalArgumentException("Each line item must have a valid price");
             }
 
             Product product = productsById.get(item.getProduct().getId());
@@ -148,8 +148,8 @@ public class PurchaseServiceImpl implements PurchaseService {
                 throw new IllegalArgumentException("Each line item must have a positive quantity");
             }
             validateQuantityScale(quantity);
-            if (newItem.getPrice() == null) {
-                throw new IllegalArgumentException("Each line item must have a price");
+            if (newItem.getPrice() == null || newItem.getPrice().signum() < 0) {
+                throw new IllegalArgumentException("Each line item must have a valid price");
             }
 
             Product p = productsById.get(newItem.getProduct().getId());
@@ -275,7 +275,7 @@ public class PurchaseServiceImpl implements PurchaseService {
                 .forEach(product -> productsById.put(product.getId(), product));
 
         if (productsById.size() != productIds.size()) {
-            throw new RuntimeException("Product not found");
+            throw new IllegalArgumentException("A selected product was not found");
         }
         return productsById;
     }

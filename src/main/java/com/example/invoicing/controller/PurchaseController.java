@@ -1,17 +1,22 @@
 package com.example.invoicing.controller;
 
-import com.example.invoicing.dto.ItemDTO;
-import com.example.invoicing.dto.PurchaseSummaryDTO;
-import com.example.invoicing.entity.Purchase;
-import com.example.invoicing.service.PurchaseService;
-
-import lombok.RequiredArgsConstructor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import com.example.invoicing.dto.ItemDTO;
+import com.example.invoicing.dto.PurchaseCreateRequest;
+import com.example.invoicing.dto.PurchaseSummaryDTO;
+import com.example.invoicing.entity.Product;
+import com.example.invoicing.entity.Purchase;
+import com.example.invoicing.entity.PurchaseItem;
+import com.example.invoicing.service.PurchaseService;
+
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/purchases")
@@ -24,7 +29,30 @@ public class PurchaseController {
     // Create
     // ===============================
     @PostMapping
-    public PurchaseSummaryDTO create(@RequestBody Purchase data) {
+    public PurchaseSummaryDTO create(@RequestBody PurchaseCreateRequest request) {
+        Purchase data = new Purchase();
+        data.setSupplier(request.supplier());
+        data.setRemark(request.remark());
+        data.setCreatedAt(request.createdAt());
+        data.setFromSaleDrafts(Boolean.TRUE.equals(request.fromSaleDrafts()));
+        if (request.items() != null) {
+            List<PurchaseItem> items = request.items().stream()
+                    .map(item -> {
+                        if (item == null) {
+                            throw new IllegalArgumentException("Purchase items cannot be empty");
+                        }
+                        PurchaseItem purchaseItem = new PurchaseItem();
+                        Long productId = item.resolvedProductId();
+                        if (productId != null) {
+                            purchaseItem.setProduct(Product.builder().id(productId).build());
+                        }
+                        purchaseItem.setQuantity(item.quantity());
+                        purchaseItem.setPrice(item.price());
+                        return purchaseItem;
+                    })
+                    .collect(Collectors.toCollection(ArrayList::new));
+            data.setItems(items);
+        }
         Purchase created = service.create(data);
         return service.findSummaryById(created.getId());
     }

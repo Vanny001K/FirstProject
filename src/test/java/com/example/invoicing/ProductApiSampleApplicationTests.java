@@ -320,6 +320,91 @@ class ProductApiSampleApplicationTests {
 	}
 
 	@Test
+	void purchaseApiCreatesPurchaseFromMultipleProductIds() throws Exception {
+		Product firstProduct = productRepository.save(Product.builder()
+				.name("Purchase request item A")
+				.purchasePrice(1.25)
+				.stock(BigDecimal.ZERO)
+				.build());
+		Product secondProduct = productRepository.save(Product.builder()
+				.name("Purchase request item B")
+				.purchasePrice(2.5)
+				.stock(BigDecimal.ZERO)
+				.build());
+		AuthenticatedRequest auth = authenticatedRequest();
+		String payload = """
+				{
+				  "supplier": "Purchase API test",
+				  "remark": "Multi-item payload",
+				  "fromSaleDrafts": true,
+				  "items": [
+				    {"productId": %d, "quantity": 2, "price": 1.25},
+				    {"product": {"id": %d}, "quantity": 0.5, "price": 2.50}
+				  ]
+				}
+				""".formatted(firstProduct.getId(), secondProduct.getId());
+
+		mockMvc.perform(post("/api/purchases")
+				.session(auth.session())
+				.cookie(auth.csrfCookie())
+				.header("X-XSRF-TOKEN", auth.csrfToken())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(payload))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalPrice").value(3.75))
+				.andExpect(jsonPath("$.fromSaleDrafts").value(true))
+				.andExpect(jsonPath("$.items.length()").value(2));
+
+		assertEquals(0, productRepository.findById(firstProduct.getId()).orElseThrow()
+				.getStock().compareTo(new BigDecimal("2")));
+		assertEquals(0, productRepository.findById(secondProduct.getId()).orElseThrow()
+				.getStock().compareTo(new BigDecimal("0.5")));
+	}
+
+	@Test
+	void spendingReportIncludesPurchaseAndManualBusinessAndPersonalRecords() throws Exception {
+		LocalDate spendDate = LocalDate.of(2024, 6, 18);
+		ZoneId businessZone = ZoneId.of("Asia/Phnom_Penh");
+		Purchase purchase = Purchase.builder()
+				.supplier("Spending report test")
+				.createdAt(spendDate.atTime(10, 0).atZone(businessZone))
+				.totalPrice(new BigDecimal("10.00"))
+				.build();
+		purchaseRepository.save(purchase);
+		AuthenticatedRequest auth = authenticatedRequest();
+
+		mockMvc.perform(post("/api/spending")
+				.session(auth.session())
+				.cookie(auth.csrfCookie())
+				.header("X-XSRF-TOKEN", auth.csrfToken())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"category":"BUSINESS","description":"Delivery","amount":2.50,"date":"2024-06-18"}
+						"""))
+				.andExpect(status().isCreated());
+
+		mockMvc.perform(post("/api/spending")
+				.session(auth.session())
+				.cookie(auth.csrfCookie())
+				.header("X-XSRF-TOKEN", auth.csrfToken())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"category":"PERSONAL","description":"Lunch","amount":3.25,"date":"2024-06-18"}
+						"""))
+				.andExpect(status().isCreated());
+
+		mockMvc.perform(get("/api/spending")
+				.param("startDate", "2024-06-18")
+				.param("endDate", "2024-06-18")
+				.session(auth.session()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.businessTotal").value(12.5))
+				.andExpect(jsonPath("$.personalTotal").value(3.25))
+				.andExpect(jsonPath("$.combinedTotal").value(15.75))
+				.andExpect(jsonPath("$.records.length()").value(3));
+	}
+
+	@Test
 	void productHistoryReturnsPaginatedSaleItemDetails() throws Exception {
 		Customer customer = new Customer();
 		customer.setName("Product history test customer");
@@ -526,6 +611,10 @@ class ProductApiSampleApplicationTests {
 	}
 
 	private MockHttpSession authenticatedSession() throws Exception {
+		return authenticatedRequest().session();
+	}
+
+	private AuthenticatedRequest authenticatedRequest() throws Exception {
 		MvcResult csrfResult = mockMvc.perform(get("/api/auth/csrf"))
 				.andExpect(status().isOk())
 				.andReturn();
@@ -541,6 +630,11 @@ class ProductApiSampleApplicationTests {
 				.content("{\"username\":\"test-user\",\"password\":\"test-password\"}"))
 				.andExpect(status().isNoContent())
 				.andReturn();
-		return (MockHttpSession) loginResult.getRequest().getSession(false);
+		return new AuthenticatedRequest(
+				(MockHttpSession) loginResult.getRequest().getSession(false),
+				csrfCookie,
+				csrfToken);
 	}
+
+	private record AuthenticatedRequest(MockHttpSession session, Cookie csrfCookie, String csrfToken) {}
 }

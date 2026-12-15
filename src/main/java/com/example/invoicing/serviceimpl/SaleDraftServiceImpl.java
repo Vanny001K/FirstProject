@@ -93,15 +93,14 @@ public class SaleDraftServiceImpl implements SaleDraftService {
         Map<Long, ProductDemand> demandByProductId = new LinkedHashMap<>();
         for (SaleDraft draft : saleDraftRepository.findByConvertedFalseOrderByCreatedAtAsc()) {
             Map<Long, BigDecimal> quantitiesByProduct = new LinkedHashMap<>();
+            Map<Long, Product> productsById = new LinkedHashMap<>();
             for (SaleDraftItem item : draft.getItems()) {
-                quantitiesByProduct.merge(item.getProduct().getId(), item.getQty(), BigDecimal::add);
+                Long productId = item.getProduct().getId();
+                quantitiesByProduct.merge(productId, item.getQty(), BigDecimal::add);
+                productsById.putIfAbsent(productId, item.getProduct());
             }
             quantitiesByProduct.forEach((productId, quantity) -> {
-                Product product = draft.getItems().stream()
-                        .map(SaleDraftItem::getProduct)
-                        .filter(candidate -> candidate.getId().equals(productId))
-                        .findFirst()
-                        .orElseThrow();
+                Product product = productsById.get(productId);
                 demandByProductId.computeIfAbsent(productId, ignored -> new ProductDemand(product))
                         .addDraft(draft.getId(), draft.getCustomer().getName(), quantity);
             });
@@ -109,7 +108,6 @@ public class SaleDraftServiceImpl implements SaleDraftService {
 
         return demandByProductId.values().stream()
                 .map(ProductDemand::toDTO)
-                .filter(item -> item.quantityToPurchase().signum() > 0)
                 .toList();
     }
 
@@ -137,7 +135,7 @@ public class SaleDraftServiceImpl implements SaleDraftService {
         Sale savedSale = saleService.create(sale);
         draft.setConverted(true);
         draft.setConvertedSale(savedSale);
-        return toDTO(saleDraftRepository.save(draft));
+        return toDTO(draft);
     }
 
     @Override

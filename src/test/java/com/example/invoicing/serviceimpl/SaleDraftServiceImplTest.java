@@ -98,7 +98,6 @@ class SaleDraftServiceImplTest {
         draft.setItems(List.of(item));
         item.setSaleDraft(draft);
         when(saleDraftRepository.findByIdForUpdate(8L)).thenReturn(Optional.of(draft));
-        when(saleDraftRepository.save(draft)).thenReturn(draft);
         when(saleService.create(any(Sale.class))).thenAnswer(invocation -> {
             Sale sale = invocation.getArgument(0);
             sale.setId(15L);
@@ -136,6 +135,36 @@ class SaleDraftServiceImplTest {
         assertEquals(2, result.get(0).drafts().size());
     }
 
+    @Test
+    void pendingPurchaseQueueIncludesAllDraftProductsButOnlyNeedsRestockByDefault() {
+        Product stockedProduct = Product.builder()
+                .id(12L)
+                .name("Night cream")
+                .stock(new BigDecimal("5"))
+                .build();
+        Product outOfStockProduct = Product.builder()
+                .id(13L)
+                .name("Day cream")
+                .stock(BigDecimal.ZERO)
+                .build();
+        Customer customer = new Customer();
+        customer.setId(3L);
+        customer.setName("Customer");
+        SaleDraft draft = new SaleDraft();
+        draft.setId(8L);
+        draft.setCustomer(customer);
+        SaleDraftItem stockedItem = draftItem(draft, stockedProduct, "2");
+        SaleDraftItem outOfStockItem = draftItem(draft, outOfStockProduct, "1");
+        draft.setItems(List.of(stockedItem, outOfStockItem));
+        when(saleDraftRepository.findByConvertedFalseOrderByCreatedAtAsc()).thenReturn(List.of(draft));
+
+        var result = service.findPendingPurchaseItems();
+
+        assertEquals(2, result.size());
+        assertEquals(BigDecimal.ZERO, result.get(0).quantityToPurchase());
+        assertEquals(new BigDecimal("1"), result.get(1).quantityToPurchase());
+    }
+
     private static SaleDraft draftWithItem(
             Long draftId,
             Long customerId,
@@ -148,13 +177,19 @@ class SaleDraftServiceImplTest {
         SaleDraft draft = new SaleDraft();
         draft.setId(draftId);
         draft.setCustomer(customer);
+        SaleDraftItem item = draftItem(draft, product, quantity);
+        draft.setItems(List.of(item));
+        return draft;
+    }
+
+    private static SaleDraftItem draftItem(SaleDraft draft, Product product, String quantity) {
         SaleDraftItem item = new SaleDraftItem();
         item.setSaleDraft(draft);
         item.setProduct(product);
+        item.setProductName(product.getName());
         item.setQty(new BigDecimal(quantity));
         item.setPrice(BigDecimal.ONE);
         item.setLineTotal(new BigDecimal(quantity));
-        draft.setItems(List.of(item));
-        return draft;
+        return item;
     }
 }
