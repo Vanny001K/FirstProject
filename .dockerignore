@@ -1,5 +1,3 @@
 .git
 target
-FronEnd/pwa-sales/node_modules
-FronEnd/pwa-sales/build
-FronEnd/pwa-sales/dist
+FronEnd
