@@ -53,6 +53,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		"spring.datasource.driver-class-name=org.h2.Driver",
 		"spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
 		"spring.jpa.hibernate.ddl-auto=create-drop",
+		"spring.flyway.enabled=false",
 		"server.servlet.session.cookie.same-site=None",
 		"app.auth.username=test-user",
 		"app.auth.password=test-password",
