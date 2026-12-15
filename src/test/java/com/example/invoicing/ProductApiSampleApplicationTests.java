@@ -283,6 +283,19 @@ class ProductApiSampleApplicationTests {
 				.andExpect(jsonPath("$.content[0].itemNames[0]")
 						.value("Customer history item"));
 
+		mockMvc.perform(get("/api/customers/" + customer.getId() + "/sales")
+				.session(session))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].items[0].productName")
+						.value("Customer history item"));
+
+		mockMvc.perform(get("/api/customers/" + customer.getId() + "/payments")
+				.session(session))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].amount").isNotEmpty());
+
 		LocalDate currentDate = LocalDate.now(ZoneId.of("Asia/Phnom_Penh"));
 		mockMvc.perform(get("/api/payments/reports/paged")
 				.param("year", String.valueOf(currentDate.getYear()))

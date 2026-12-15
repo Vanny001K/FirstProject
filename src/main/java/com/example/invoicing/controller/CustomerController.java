@@ -88,7 +88,9 @@ public class CustomerController {
             @PathVariable Long id,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        Pageable pageable = historyPage(page, size, "createdAt");
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), 50));
         return ResponseEntity.ok(saleService.findSaleHistoryByCustomerId(id, pageable));
     }
 

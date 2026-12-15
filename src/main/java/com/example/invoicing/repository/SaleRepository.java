@@ -91,6 +91,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             FROM Sale s
             JOIN s.customer c
             WHERE c.id = :customerId
+            ORDER BY s.createdAt DESC, s.id DESC
             """,
             countQuery = """
                     SELECT COUNT(s)
