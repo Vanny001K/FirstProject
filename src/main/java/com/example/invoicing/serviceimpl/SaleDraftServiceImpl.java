@@ -89,6 +89,14 @@ public class SaleDraftServiceImpl implements SaleDraftService {
     }
 
     @Override
+    public List<SaleDraftDTO> findAllPending() {
+        return saleDraftRepository.findByConvertedFalseOrderByCreatedAtDesc()
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Override
     public List<PendingPurchaseItemDTO> findPendingPurchaseItems() {
         Map<Long, ProductDemand> demandByProductId = new LinkedHashMap<>();
         for (SaleDraft draft : saleDraftRepository.findByConvertedFalseOrderByCreatedAtAsc()) {

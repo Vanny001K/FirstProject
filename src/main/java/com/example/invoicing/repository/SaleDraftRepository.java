@@ -21,6 +21,9 @@ public interface SaleDraftRepository extends JpaRepository<SaleDraft, Long> {
     @EntityGraph(attributePaths = {"customer", "items", "items.product"})
     List<SaleDraft> findByConvertedFalseOrderByCreatedAtAsc();
 
+    @EntityGraph(attributePaths = {"customer", "items", "items.product"})
+    List<SaleDraft> findByConvertedFalseOrderByCreatedAtDesc();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT d FROM SaleDraft d WHERE d.id = :id")
     Optional<SaleDraft> findByIdForUpdate(@Param("id") Long id);

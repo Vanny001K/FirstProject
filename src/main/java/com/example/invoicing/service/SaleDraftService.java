@@ -10,6 +10,8 @@ public interface SaleDraftService {
 
     SaleDraftDTO create(SaleDraftRequest request);
 
+    List<SaleDraftDTO> findAllPending();
+
     List<SaleDraftDTO> findPendingByCustomerId(Long customerId);
 
     List<PendingPurchaseItemDTO> findPendingPurchaseItems();

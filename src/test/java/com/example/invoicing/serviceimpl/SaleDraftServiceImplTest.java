@@ -115,6 +115,27 @@ class SaleDraftServiceImplTest {
     }
 
     @Test
+    void allPendingDraftsAreMappedForTheSalesList() {
+        Product product = Product.builder()
+                .id(12L)
+                .name("Night cream")
+                .build();
+        SaleDraft draft = draftWithItem(8L, 3L, "Customer", product, "2");
+        when(saleDraftRepository.findByConvertedFalseOrderByCreatedAtDesc())
+                .thenReturn(List.of(draft));
+
+        var result = service.findAllPending();
+
+        assertEquals(1, result.size());
+        assertEquals(8L, result.get(0).id());
+        assertEquals(3L, result.get(0).customerId());
+        assertEquals("Customer", result.get(0).customerName());
+        assertEquals(new BigDecimal("2"), result.get(0).items().get(0).qty());
+        assertEquals(new BigDecimal("2"), result.get(0).totalPrice());
+        assertEquals(false, result.get(0).converted());
+    }
+
+    @Test
     void pendingPurchaseQueueAggregatesDraftDemandAndSubtractsStock() {
         Product product = Product.builder()
                 .id(12L)

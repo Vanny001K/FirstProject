@@ -52,7 +52,7 @@ public class SpendingServiceImpl implements SpendingService {
                     SpendingCategory.BUSINESS,
                     Source.PURCHASE,
                     purchase.getSupplier() == null || purchase.getSupplier().isBlank()
-                            ? "Stock purchase"
+                            ? "ចំណាយទិញស្តុក"
                             : purchase.getSupplier(),
                     amount,
                     purchase.getCreatedAt().withZoneSameInstant(BUSINESS_ZONE).toLocalDate(),

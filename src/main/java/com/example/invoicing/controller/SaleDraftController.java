@@ -32,6 +32,11 @@ public class SaleDraftController {
         return service.create(request);
     }
 
+    @GetMapping
+    public List<SaleDraftDTO> findAllPending() {
+        return service.findAllPending();
+    }
+
     @GetMapping("/customer/{customerId}")
     public List<SaleDraftDTO> findPendingByCustomer(@PathVariable Long customerId) {
         return service.findPendingByCustomerId(customerId);
