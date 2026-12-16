@@ -2,6 +2,7 @@ package com.example.invoicing.service;
 
 import com.example.invoicing.entity.Purchase;
 import com.example.invoicing.dto.PurchaseSummaryDTO;
+import com.example.invoicing.dto.ProductPurchaseHistoryDTO;
 
 import java.util.List;
 import com.example.invoicing.dto.ItemDTO;
@@ -26,4 +27,8 @@ public interface PurchaseService {
     List<PurchaseSummaryDTO> findSummariesByMonthYear(int month, int year);
 
     Page<ItemDTO> findItemSummariesByPurchaseId(Long purchaseId, Pageable pageable);
+
+    Page<ProductPurchaseHistoryDTO> findProductPurchaseHistoryByProductId(
+            Long productId,
+            Pageable pageable);
 }

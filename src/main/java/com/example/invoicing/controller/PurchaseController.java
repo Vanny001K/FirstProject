@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.invoicing.dto.ItemDTO;
+import com.example.invoicing.dto.ProductPurchaseHistoryDTO;
 import com.example.invoicing.dto.PurchaseCreateRequest;
 import com.example.invoicing.dto.PurchaseSummaryDTO;
 import com.example.invoicing.entity.Product;
@@ -71,6 +72,17 @@ public class PurchaseController {
     @GetMapping("/{id}")
     public PurchaseSummaryDTO findById(@PathVariable Long id) {
         return service.findSummaryById(id);
+    }
+
+    @GetMapping("/products/{productId}/history")
+    public Page<ProductPurchaseHistoryDTO> findProductHistory(
+            @PathVariable Long productId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        int clampedSize = Math.max(1, Math.min(size, 50));
+        return service.findProductPurchaseHistoryByProductId(
+                productId,
+                PageRequest.of(Math.max(page, 0), clampedSize));
     }
 
     // ===============================

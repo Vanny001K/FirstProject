@@ -12,9 +12,11 @@ import org.springframework.stereotype.Service;
 
 import com.example.invoicing.dto.ProductListDTO;
 import com.example.invoicing.dto.ProductInventorySummaryDTO;
+import com.example.invoicing.dto.ProductHistorySummaryDTO;
 import com.example.invoicing.entity.Product;
 import com.example.invoicing.repository.ProductRepository;
 import com.example.invoicing.repository.PurchaseItemRepository;
+import com.example.invoicing.repository.SaleRepository;
 import com.example.invoicing.service.ProductService;
 
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ public class ProductServiceImpl implements ProductService {
 
 	private final ProductRepository repo;
 	private final PurchaseItemRepository purchaseItemRepository;
+	private final SaleRepository saleRepository;
 
 	@Override
 	public List<ProductListDTO> findAll() {
@@ -88,6 +91,27 @@ public class ProductServiceImpl implements ProductService {
 				totalPurchaseValue.doubleValue(),
 				repo.sumCurrentStockSalesEstimate(),
 				productsWithUnpricedStock);
+	}
+
+	@Override
+	public ProductHistorySummaryDTO getProductHistorySummary(Long productId) {
+		SaleRepository.ProductSaleSummaryProjection sales =
+				saleRepository.summarizeProductSales(productId);
+		PurchaseItemRepository.ProductPurchaseSummaryProjection purchases =
+				purchaseItemRepository.summarizeProductPurchases(productId);
+
+		BigDecimal averageSalePrice = sales.getAverageUnitPrice();
+		BigDecimal averagePurchasePrice = purchases.getAverageUnitPrice();
+		BigDecimal averageProfit = averageSalePrice == null || averagePurchasePrice == null
+				? null
+				: averageSalePrice.subtract(averagePurchasePrice);
+
+		return new ProductHistorySummaryDTO(
+				sales.getTotalQuantity(),
+				sales.getTotalRevenue(),
+				averagePurchasePrice,
+				averageSalePrice,
+				averageProfit);
 	}
 
 	@Override

@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.example.invoicing.dto.ItemDTO;
+import com.example.invoicing.dto.ProductPurchaseHistoryDTO;
 import com.example.invoicing.dto.PurchaseSummaryDTO;
 import com.example.invoicing.entity.Product;
 import com.example.invoicing.entity.Purchase;
@@ -257,6 +258,24 @@ public class PurchaseServiceImpl implements PurchaseService {
         return purchaseItemRepository
                 .findByPurchaseId(purchaseId, pageable)
                 .map(PurchaseMapper::toItemDTO);
+    }
+
+    @Override
+    public Page<ProductPurchaseHistoryDTO> findProductPurchaseHistoryByProductId(
+            Long productId,
+            Pageable pageable) {
+        return purchaseItemRepository.findProductPurchaseHistory(productId, pageable)
+                .map(item -> new ProductPurchaseHistoryDTO(
+                        item.getId(),
+                        item.getPurchaseId(),
+                        item.getProductName(),
+                        item.getPurchaseDate() == null
+                                ? null
+                                : item.getPurchaseDate().toLocalDateTime(),
+                        item.getSupplier(),
+                        item.getQuantity(),
+                        item.getPurchasePrice(),
+                        item.getMarketPrice()));
     }
 
     private Map<Long, Product> loadProducts(List<PurchaseItem> items) {

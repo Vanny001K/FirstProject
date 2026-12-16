@@ -484,6 +484,50 @@ class ProductApiSampleApplicationTests {
 	}
 
 	@Test
+	void productHistoryIncludesPurchaseEventsAndSummaryMetrics() throws Exception {
+		Customer customer = new Customer();
+		customer.setName("Purchase history summary customer");
+		customer = customerRepository.save(customer);
+
+		Product product = Product.builder()
+				.name("Purchase history summary item")
+				.price(3.5)
+				.purchasePrice(2.4)
+				.stock(new BigDecimal("50"))
+				.build();
+		product = productRepository.save(product);
+
+		ZoneId zone = ZoneId.of("Asia/Phnom_Penh");
+		savePurchase(product, ZonedDateTime.of(
+				LocalDateTime.of(2025, 11, 5, 10, 15), zone),
+				new BigDecimal("50"), new BigDecimal("2.40"));
+		saveSale(customer, product, LocalDateTime.of(2025, 12, 13, 8, 23),
+				new BigDecimal("2"), new BigDecimal("3.50"));
+
+		MockHttpSession session = authenticatedSession();
+		mockMvc.perform(get("/api/purchases/products/" + product.getId() + "/history")
+				.param("page", "0")
+				.param("size", "10")
+				.session(session))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.content[0].purchaseId").isNotEmpty())
+				.andExpect(jsonPath("$.content[0].supplier").value("History test supplier"))
+				.andExpect(jsonPath("$.content[0].quantity").value(50))
+				.andExpect(jsonPath("$.content[0].purchasePrice").value(2.4))
+				.andExpect(jsonPath("$.content[0].marketPrice").value(3.5));
+
+		mockMvc.perform(get("/api/products/" + product.getId() + "/history/summary")
+				.session(session))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalSoldQuantity").value(2))
+				.andExpect(jsonPath("$.totalSalesAmount").value(7))
+				.andExpect(jsonPath("$.averagePurchasePrice").value(2.4))
+				.andExpect(jsonPath("$.averageSalePrice").value(3.5))
+				.andExpect(jsonPath("$.averageProfitPerUnit").value(1.1));
+	}
+
+	@Test
 	void productSummaryValuesRemainingStockByFifoAndCurrentSalePrice() throws Exception {
 		MockHttpSession session = authenticatedSession();
 		MvcResult beforeResult = mockMvc.perform(get("/api/products/summary")

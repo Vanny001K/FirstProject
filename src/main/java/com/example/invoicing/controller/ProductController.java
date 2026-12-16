@@ -2,6 +2,7 @@ package com.example.invoicing.controller;
 
 import com.example.invoicing.dto.ProductListDTO;
 import com.example.invoicing.dto.ProductInventorySummaryDTO;
+import com.example.invoicing.dto.ProductHistorySummaryDTO;
 import com.example.invoicing.entity.Product;
 import com.example.invoicing.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,12 @@ public class ProductController {
 	@GetMapping("/summary")
 	public ResponseEntity<ProductInventorySummaryDTO> getInventorySummary() {
 		return ResponseEntity.ok(service.getInventorySummary());
+	}
+
+	@GetMapping("/{id}/history/summary")
+	public ResponseEntity<ProductHistorySummaryDTO> getProductHistorySummary(
+			@PathVariable Long id) {
+		return ResponseEntity.ok(service.getProductHistorySummary(id));
 	}
 
 	@GetMapping("/paged")

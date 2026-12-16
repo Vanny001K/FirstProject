@@ -270,6 +270,7 @@ public class SaleServiceImpl implements SaleService {
                         sale.getCustomerId(),
                         sale.getCustomerName(),
                         sale.getTotalPrice(),
+                        sale.getPaidAmount(),
                         sale.getCreatedAt(),
                         Boolean.TRUE.equals(sale.getConvertedFromDraft())));
         return addSaleItemNames(salesPage);
@@ -414,6 +415,7 @@ public class SaleServiceImpl implements SaleService {
                 sale.customerId(),
                 sale.customerName(),
                 sale.totalPrice(),
+                sale.paidAmount(),
                 sale.createdAt(),
                 sale.convertedFromDraft(),
                 itemNamesBySaleId.getOrDefault(sale.id(), List.of())

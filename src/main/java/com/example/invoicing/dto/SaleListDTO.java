@@ -8,6 +8,7 @@ public record SaleListDTO(
  Long customerId,
  String customerName,
  BigDecimal totalPrice,
+ BigDecimal paidAmount,
  LocalDateTime createdAt,
  boolean convertedFromDraft
 ) {}

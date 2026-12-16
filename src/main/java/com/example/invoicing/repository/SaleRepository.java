@@ -72,6 +72,25 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
         BigDecimal getPrice();
     }
 
+    @Query("""
+            SELECT COALESCE(SUM(i.qty), 0) AS totalQuantity,
+                   COALESCE(SUM(i.qty * i.price), 0) AS totalRevenue,
+                   CASE
+                       WHEN COALESCE(SUM(i.qty), 0) = 0 THEN NULL
+                       ELSE SUM(i.qty * i.price) / SUM(i.qty)
+                   END AS averageUnitPrice
+            FROM SaleItem i
+            WHERE i.product.id = :productId
+            """)
+    ProductSaleSummaryProjection summarizeProductSales(
+            @Param("productId") Long productId);
+
+    interface ProductSaleSummaryProjection {
+        BigDecimal getTotalQuantity();
+        BigDecimal getTotalRevenue();
+        BigDecimal getAverageUnitPrice();
+    }
+
     @EntityGraph(attributePaths = { "customer", "items", "items.product" })
     @Query("""
             SELECT s FROM Sale s
@@ -101,6 +120,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
                    c.id AS "customerId",
                    c.name AS "customerName",
                    s.total_price AS "totalPrice",
+                   COALESCE(s.paid_amount, 0) AS "paidAmount",
                    s.created_at AS "createdAt",
                    COALESCE(s.converted_from_draft, FALSE) AS "convertedFromDraft"
             FROM sales s
@@ -123,6 +143,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
         Long getCustomerId();
         String getCustomerName();
         BigDecimal getTotalPrice();
+        BigDecimal getPaidAmount();
         LocalDateTime getCreatedAt();
         Boolean getConvertedFromDraft();
     }
@@ -133,6 +154,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
                 c.id,
                 c.name,
                 s.totalPrice,
+                COALESCE(s.paidAmount, 0),
                 s.createdAt,
                 COALESCE(s.convertedFromDraft, false)
             )
@@ -244,6 +266,7 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             c.id,
             c.name,
             s.totalPrice,
+            COALESCE(s.paidAmount, 0),
             s.createdAt,
             COALESCE(s.convertedFromDraft, false)
         )

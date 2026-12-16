@@ -9,6 +9,7 @@ public record CustomerSaleHistoryDTO(
         Long customerId,
         String customerName,
         BigDecimal totalPrice,
+        BigDecimal paidAmount,
         LocalDateTime createdAt,
         boolean convertedFromDraft,
         List<String> itemNames
