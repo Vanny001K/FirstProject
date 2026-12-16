@@ -448,7 +448,7 @@ public class SaleServiceImpl implements SaleService {
     private void validateStock(Product product, BigDecimal quantity) {
         if (safeStock(product).compareTo(quantity) < 0) {
             throw new IllegalStateException(
-                    "Insufficient stock: " + product.getName()
+                    "មិនមានស្តុកគ្រប់គ្រង: " + product.getName()
             );
         }
     }
