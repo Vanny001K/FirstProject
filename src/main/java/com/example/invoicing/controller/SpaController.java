@@ -7,11 +7,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class SpaController {
 
     @GetMapping({
+            "/",
             "/customers", "/customers/**",
             "/products", "/products/**",
             "/sales", "/sales/**",
             "/payments", "/payments/**",
             "/purchases", "/purchases/**",
+            "/spending", "/spending/**",
             "/settings"
     })
     public String forwardToApplication() {
