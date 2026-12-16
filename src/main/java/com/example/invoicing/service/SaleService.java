@@ -30,6 +30,7 @@ public interface SaleService {
     Page<CustomerSaleHistoryDTO> findSaleListByDateRange(
             LocalDate startDate,
             LocalDate endDate,
+            Boolean convertedFromDraft,
             Pageable pageable);
 
     /* DATE FILTER */

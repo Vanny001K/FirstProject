@@ -104,7 +104,15 @@ public class SaleServiceImpl implements SaleService {
                         .toLocalDateTime();
         BigDecimal totalSales = saleRepository.sumTotalSalesInDateRange(start, end);
         BigDecimal totalPurchaseCost = saleRepository.sumPurchaseCostInDateRange(start, end);
-        return new SaleDateRangeSummaryDTO(totalSales, totalPurchaseCost);
+        long totalSalesCount = saleRepository.countSalesInDateRange(start, end);
+        long normalSalesCount = saleRepository.countNormalSalesInDateRange(start, end);
+        long convertedSalesCount = saleRepository.countConvertedSalesInDateRange(start, end);
+        return new SaleDateRangeSummaryDTO(
+                totalSales,
+                totalPurchaseCost,
+                totalSalesCount,
+                normalSalesCount,
+                convertedSalesCount);
     }
 
     @Override
@@ -377,12 +385,14 @@ public class SaleServiceImpl implements SaleService {
     public Page<CustomerSaleHistoryDTO> findSaleListByDateRange(
             LocalDate startDate,
             LocalDate endDate,
+            Boolean convertedFromDraft,
             Pageable pageable) {
         LocalDateTime start =
                 startDate.atStartOfDay(CAMBODIA_ZONE).toLocalDateTime();
         LocalDateTime end =
                 endDate.plusDays(1).atStartOfDay(CAMBODIA_ZONE).toLocalDateTime();
-        return addSaleItemNames(saleRepository.findSaleListByDateRange(start, end, pageable));
+        return addSaleItemNames(saleRepository.findSaleListByDateRange(
+                start, end, convertedFromDraft, pageable));
     }
 
     private Page<CustomerSaleHistoryDTO> addSaleItemNames(Page<SaleListDTO> salesPage) {

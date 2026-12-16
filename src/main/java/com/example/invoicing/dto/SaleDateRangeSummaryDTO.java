@@ -14,4 +14,7 @@ public class SaleDateRangeSummaryDTO {
     private BigDecimal totalSales;
     /** Sum of qty × product.purchasePrice for all line items in range (matches list “cost” logic). */
     private BigDecimal totalPurchaseCost;
+    private long totalSalesCount;
+    private long normalSalesCount;
+    private long convertedSalesCount;
 }

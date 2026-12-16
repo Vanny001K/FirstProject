@@ -140,16 +140,21 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
             JOIN s.customer c
             WHERE s.createdAt >= :start
               AND s.createdAt < :end
+              AND (:convertedFromDraft IS NULL
+                   OR COALESCE(s.convertedFromDraft, false) = :convertedFromDraft)
             """,
             countQuery = """
                     SELECT COUNT(s)
                     FROM Sale s
                     WHERE s.createdAt >= :start
                       AND s.createdAt < :end
+                      AND (:convertedFromDraft IS NULL
+                           OR COALESCE(s.convertedFromDraft, false) = :convertedFromDraft)
                     """)
     Page<SaleListDTO> findSaleListByDateRange(
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end,
+            @Param("convertedFromDraft") Boolean convertedFromDraft,
             Pageable pageable);
 
     @Query("""
@@ -186,6 +191,38 @@ public interface SaleRepository extends JpaRepository<Sale, Long> {
               AND s.createdAt < :end
             """)
     BigDecimal sumPurchaseCostInDateRange(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
+
+    @Query("""
+            SELECT COUNT(s)
+            FROM Sale s
+            WHERE s.createdAt >= :start
+              AND s.createdAt < :end
+            """)
+    long countSalesInDateRange(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
+
+    @Query("""
+            SELECT COUNT(s)
+            FROM Sale s
+            WHERE s.createdAt >= :start
+              AND s.createdAt < :end
+              AND COALESCE(s.convertedFromDraft, false) = false
+            """)
+    long countNormalSalesInDateRange(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
+
+    @Query("""
+            SELECT COUNT(s)
+            FROM Sale s
+            WHERE s.createdAt >= :start
+              AND s.createdAt < :end
+              AND COALESCE(s.convertedFromDraft, false) = true
+            """)
+    long countConvertedSalesInDateRange(
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end);
     @Query("""

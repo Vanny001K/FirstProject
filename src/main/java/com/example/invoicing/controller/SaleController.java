@@ -93,6 +93,7 @@ public class SaleController {
     public ResponseEntity<Page<CustomerSaleHistoryDTO>> getSaleListByDateRange(
             @RequestParam String startDate,
             @RequestParam String endDate,
+            @RequestParam(required = false) Boolean convertedFromDraft,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "15") int size) {
         Pageable pageable = PageRequest.of(
@@ -102,6 +103,7 @@ public class SaleController {
         return ResponseEntity.ok(service.findSaleListByDateRange(
                 LocalDate.parse(startDate),
                 LocalDate.parse(endDate),
+                convertedFromDraft,
                 pageable));
     }
 
